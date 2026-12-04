@@ -8,14 +8,14 @@ answers are simulated: there is no real response data on these questions yet
 (`dataset/results/irt_responses_150students_final.csv` covers only the 50-item
 cognitive test).
 
-Run from `ananya_code/irt-bkt-engine`:
+Run from the `ml-engine/` directory (venv active):
 
 ```bash
-venv/bin/python evaluation/concept_vs_topic_bkt.py        # ~10 s
-venv/bin/python evaluation/bkt_calibration_ablation.py    # ~1 min
+python -m evaluation.concept_vs_topic_bkt        # ~10 s
+python -m evaluation.bkt_calibration_ablation    # ~1 min
 ```
 
-Both take optional `[path/to/dev.db] [path/to/irt-bkt-engine]` arguments and
+Both take an optional `[path/to/dev.db]` argument (default: `backend/prisma/dev.db`) and
 open the database read-only. Results are deterministic (fixed seeds 1–3).
 
 ## Simulated students

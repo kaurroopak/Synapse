@@ -8,7 +8,7 @@ function (`api/index.js`), on the same address.
 
 1. Sign up at <https://vercel.com/signup> with **Continue with GitHub** and pick the Hobby plan.
 2. Click **Add New… → Project** and import **capstone-quiz-portal-2**.
-3. Leave **Root Directory** empty (the repository root; it used to be `tanya_code/capstone-quiz-portal`).
+3. Leave **Root Directory** empty (the repository root; see docs/MIGRATION.md for the old value).
    Leave the other settings alone, because `vercel.json` provides them.
    **If you already have a Vercel project for this repo, change Settings → General → Root Directory to empty/`./`.**
 4. Optional: under **Environment Variables**, set `JWT_SECRET` to a long random string.
