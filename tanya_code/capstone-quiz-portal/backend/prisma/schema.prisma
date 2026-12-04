@@ -1,0 +1,297 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+// Note: SQLite does not support enums natively in Prisma.
+// Enum values are stored as plain strings and validated in application code.
+
+model User {
+  id              String           @id @default(uuid())
+  username        String           @unique
+  email           String           @unique
+  password        String
+  role            String           // "STUDENT" | "TEACHER"
+  learningStyle   String           @default("Visual Learner")
+  readingSpeed    String           @default("Average")
+  workingMemory   String           @default("Average")
+  processingSpeed String           @default("Average")
+  theta           Float            @default(0.0)
+  thetaSe         Float            @default(1.0)
+  learnedTopics   String           @default("[]")
+  xp              Int              @default(0)
+  iqScore         Float            @default(100.0)
+  attempts        QuizAttempt[]
+  aiMessages      AiChatMessage[]
+  topicMastery         TopicMastery[]
+  masteryEvents        TopicMasteryEvent[]
+  conceptMastery       ConceptMastery[]
+  conceptMasteryEvents ConceptMasteryEvent[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Chapter {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  kind      String   @default("CURRICULUM") // "CURRICULUM" | "DIAGNOSTIC" (cognitive tests, e.g. Gf): never recommended as learning
+  topics    Topic[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Topic {
+  id            String               @id @default(uuid())
+  name          String
+  chapterId     String
+  chapter       Chapter              @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  quizzes       Quiz[]
+  content       TopicContent?
+  prerequisites TopicPrerequisite[]  @relation("TopicPrerequisites")
+  requiredBy    TopicPrerequisite[]  @relation("TopicRequiredBy")
+  mastery       TopicMastery[]
+  masteryEvents TopicMasteryEvent[]
+  concepts      Concept[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@unique([name, chapterId])
+}
+
+model TopicPrerequisite {
+  id             String   @id @default(uuid())
+  topicId        String
+  topic          Topic    @relation("TopicPrerequisites", fields: [topicId], references: [id], onDelete: Cascade)
+  prerequisiteId String
+  prerequisite   Topic    @relation("TopicRequiredBy", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  @@unique([topicId, prerequisiteId])
+}
+
+model TopicContent {
+  id        String   @id @default(uuid())
+  topicId   String   @unique
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  learnText String
+  notes     String
+  examples  String
+  formula   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Quiz {
+  id          String        @id @default(uuid())
+  title       String
+  description String?
+  topicId     String
+  topic       Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  duration    Int           // Duration in seconds
+  isActive    Boolean       @default(true)
+  shuffle     Boolean       @default(false)
+  adaptive    Boolean       @default(false) // CAT: questions chosen one at a time by IRT
+  difficulty  String        // "EASY" | "MEDIUM" | "HARD"
+  questions   Question[]
+  attempts    QuizAttempt[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Question {
+  id            String             @id @default(uuid())
+  quizId        String
+  quiz          Quiz               @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  text          String
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctAnswer String             // "A" | "B" | "C" | "D"
+  imageUrl       String?
+  difficulty     String             // "EASY" | "MEDIUM" | "HARD"
+  irtA           Float?
+  irtB           Float?
+  irtC           Float?
+  explanation    String?
+  bankQuestionId String?
+  responses      QuestionResponse[]
+  concepts       QuestionConcept[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+model QuizAttempt {
+  id          String             @id @default(uuid())
+  userId      String
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId      String
+  quiz        Quiz               @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  startedAt   DateTime           @default(now())
+  submittedAt DateTime?
+  timeSpent   Int?               // Time spent in seconds
+  score          Float?
+  status         String             @default("IN_PROGRESS") // "IN_PROGRESS" | "COMPLETED"
+  evaluationJson String?            // Stored AdaptiveUpdate JSON from Python ML
+  adaptive       Boolean            @default(false) // taken as a CAT (fixed at start)
+  thetaTrace     String?            // CAT: JSON [{questionId, correct, theta, thetaSe}] after each answer
+  responses            QuestionResponse[]
+  masteryEvents        TopicMasteryEvent[]
+  conceptMasteryEvents ConceptMasteryEvent[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model QuestionResponse {
+  id             String      @id @default(uuid())
+  quizAttemptId  String
+  quizAttempt    QuizAttempt @relation(fields: [quizAttemptId], references: [id], onDelete: Cascade)
+  questionId     String
+  question       Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedAnswer String?     // "A" | "B" | "C" | "D" | null if not answered
+  timeSpent      Int         @default(0)
+  answerChanges  Int         @default(0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@unique([quizAttemptId, questionId])
+}
+
+model AiChatMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  sender    String   // "USER" | "AI"
+  createdAt DateTime @default(now())
+}
+
+// BKT mastery: the current P(known) for each student x topic, updated by the
+// Python BKT engine after every completed attempt (IRT-seeded on first sight).
+model TopicMastery {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId      String
+  topic        Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  pKnown       Float
+  attemptCount Int      @default(0) // questions answered on this topic
+  correctCount Int      @default(0)
+  status       String   // "MASTERED" | "PROGRESSING" | "NEEDS_REVISION"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, topicId])
+}
+
+// One row per (attempt, topic): the BKT history behind mastery-over-time.
+model TopicMasteryEvent {
+  id             String      @id @default(uuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId        String
+  topic          Topic       @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  quizAttemptId  String
+  quizAttempt    QuizAttempt @relation(fields: [quizAttemptId], references: [id], onDelete: Cascade)
+  pKnownBefore   Float
+  pKnownAfter    Float
+  itemsAnswered  Int
+  correctAnswers Int
+  seededFromIrt  Boolean     @default(false)
+  stepsJson      String?     // per-question BKT trace (guess/slip/learn used)
+  createdAt      DateTime    @default(now())
+
+  @@unique([quizAttemptId, topicId])
+  @@index([userId, topicId, createdAt])
+}
+
+// Concept layer of the knowledge graph (Synapse_KG_Concepts.xlsx, NCERT Class 10):
+// each concept belongs to one portal Topic; prerequisite edges are concept-level.
+model Concept {
+  id              String                @id @default(uuid())
+  code            String                @unique // workbook concept_id, e.g. "E13"
+  name            String
+  topicId         String
+  topic           Topic                 @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  ncertSection    String?
+  description     String?
+  formula         String?
+  unit            String?
+  bloomLevel      String?
+  difficultyLevel Int?
+  conceptType     String?               // atomic | law | derived | rule | instrument | experiment
+  misconception   String?
+  prerequisites   ConceptPrerequisite[] @relation("ConceptPrerequisites")
+  requiredBy      ConceptPrerequisite[] @relation("ConceptRequiredBy")
+  questions       QuestionConcept[]
+  mastery         ConceptMastery[]
+  masteryEvents   ConceptMasteryEvent[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+}
+
+model QuestionConcept {
+  id         String   @id @default(uuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  conceptId  String
+  concept    Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@unique([questionId, conceptId])
+  @@index([conceptId])
+}
+
+model ConceptMastery {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conceptId    String
+  concept      Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  pKnown       Float
+  attemptCount Int      @default(0)
+  correctCount Int      @default(0)
+  status       String   // "MASTERED" | "PROGRESSING" | "NEEDS_REVISION"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, conceptId])
+}
+
+model ConceptMasteryEvent {
+  id             String      @id @default(uuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conceptId      String
+  concept        Concept     @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  quizAttemptId  String
+  quizAttempt    QuizAttempt @relation(fields: [quizAttemptId], references: [id], onDelete: Cascade)
+  pKnownBefore   Float
+  pKnownAfter    Float
+  itemsAnswered  Int
+  correctAnswers Int
+  seededFromIrt  Boolean     @default(false)
+  stepsJson      String?
+  createdAt      DateTime    @default(now())
+
+  @@unique([quizAttemptId, conceptId])
+  @@index([userId, conceptId, createdAt])
+}
+
+model ConceptPrerequisite {
+  id             String  @id @default(uuid())
+  conceptId      String
+  concept        Concept @relation("ConceptPrerequisites", fields: [conceptId], references: [id], onDelete: Cascade)
+  prerequisiteId String
+  prerequisite   Concept @relation("ConceptRequiredBy", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+  strength       Float   @default(1.0)
+  note           String?
+
+  @@unique([conceptId, prerequisiteId])
+}
