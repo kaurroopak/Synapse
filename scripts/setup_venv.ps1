@@ -9,23 +9,25 @@ Write-Host "  Synapse Physics — Python ML Engine Setup" -ForegroundColor Cyan
 Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host ""
 
-$mlRoot = Join-Path (Split-Path -Parent $PSScriptRoot) "ml-engine"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$mlRoot   = Join-Path $repoRoot "ml-engine"
+$venvDir  = Join-Path $repoRoot ".venv"   # one venv at the repo root
 
 # Step 1: Create virtual environment
 Write-Host "[1/3] Creating Python virtual environment..." -ForegroundColor Yellow
-python -m venv (Join-Path $mlRoot "venv")
+python -m venv $venvDir
 if ($LASTEXITCODE -ne 0) {
     Write-Host "ERROR: Python not found or venv creation failed." -ForegroundColor Red
     Write-Host "Please install Python 3.10+ from https://python.org" -ForegroundColor Red
     exit 1
 }
-Write-Host "  ✅ Virtual environment created at ml-engine\venv\" -ForegroundColor Green
+Write-Host "  ✅ Virtual environment created at .\.venv\ (repo root)" -ForegroundColor Green
 
 # Step 2: Activate venv
 Write-Host ""
 Write-Host "[2/3] Activating virtual environment..." -ForegroundColor Yellow
 
-$activateScript = Join-Path $mlRoot "venv\Scripts\Activate.ps1"
+$activateScript = Join-Path $venvDir "Scripts\Activate.ps1"
 if (-not (Test-Path $activateScript)) {
     Write-Host "ERROR: Activation script not found at $activateScript" -ForegroundColor Red
     exit 1

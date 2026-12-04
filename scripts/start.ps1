@@ -41,7 +41,7 @@ if (-not (Test-Path (Join-Path $frontendDir "node_modules"))) {
 }
 
 # ── Check Prisma DB exists ────────────────────────────────────────────
-$dbPath = Join-Path $backendDir "dev.db"
+$dbPath = Join-Path $backendDir "prisma\dev.db"   # DATABASE_URL="file:./dev.db" is relative to prisma\
 if (-not (Test-Path $dbPath)) {
     Write-Host "⚠️  Database not found. Running Prisma migrate + seed..." -ForegroundColor Yellow
     Push-Location $backendDir
@@ -52,14 +52,18 @@ if (-not (Test-Path $dbPath)) {
 }
 
 # ── Check Python venv ─────────────────────────────────────────────────
-$venvActivate = Join-Path $mlRoot "venv\Scripts\Activate.ps1"
-if (-not (Test-Path $venvActivate)) {
-    Write-Host "⚠️  Python venv not found. Running setup..." -ForegroundColor Yellow
-    Push-Location $mlRoot
-    python -m venv venv
-    & (Join-Path $mlRoot "venv\Scripts\Activate.ps1")
-    pip install -r requirements.txt
-    Pop-Location
+# Prefer <repo>\.venv; also accept an existing <repo>\venv.
+$venvDir = $null
+foreach ($name in @(".venv", "venv")) {
+    $candidate = Join-Path $rootDir $name
+    if (Test-Path (Join-Path $candidate "Scripts\Activate.ps1")) { $venvDir = $candidate; break }
+}
+if (-not $venvDir) {
+    Write-Host "⚠️  Python venv not found. Creating .venv and installing requirements..." -ForegroundColor Yellow
+    $venvDir = Join-Path $rootDir ".venv"
+    python -m venv $venvDir
+    & (Join-Path $venvDir "Scripts\Activate.ps1")
+    pip install -r (Join-Path $mlRoot "requirements.txt")
 }
 
 Write-Host ""
@@ -85,7 +89,7 @@ if (Test-Port 8080) {
     Write-Host "  ℹ️  Port 8080 already in use — skipping ML engine start" -ForegroundColor DarkYellow
 } else {
     Write-Host "  🔵 Starting Python ML Engine on port 8080..." -ForegroundColor Blue
-    $mlActivate  = Join-Path $mlRoot "venv\Scripts\Activate.ps1"
+    $mlActivate  = Join-Path $venvDir "Scripts\Activate.ps1"
     $mlStartCmd  = "Set-Location '$mlDir'; . '$mlActivate'; Write-Host '🔵 ML ENGINE — FastAPI IRT+BKT (Port 8080)' -ForegroundColor Blue; uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload"
     Start-Process powershell -ArgumentList @(
         "-NoExit",
