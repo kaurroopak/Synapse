@@ -2,14 +2,6 @@
 orchestrator.py — The integration seam between BKT, IRT, and RAG.
 """
 
-import sys
-import os
-
-# Ensure bkt and irt engines are importable by adding project root
-_proj_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-if _proj_root not in sys.path:
-    sys.path.insert(0, _proj_root)
-    
 from typing import Dict, List, Optional
 from dataclasses import dataclass
 

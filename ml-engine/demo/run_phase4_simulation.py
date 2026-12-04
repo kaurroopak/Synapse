@@ -18,10 +18,7 @@ from typing import Dict, List
 
 import numpy as np
 
-_BKT_ROOT = Path(__file__).resolve().parent.parent
-_IRT_BKT_ROOT = _BKT_ROOT.parent
-if str(_BKT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_BKT_ROOT))
+from common.paths import IRT_DATA_DIR
 
 from bkt.simulation import (
     evaluate_bkt_variants,
@@ -29,8 +26,8 @@ from bkt.simulation import (
     simulate_longitudinal_cohort,
 )
 
-BANK_PATH = _IRT_BKT_ROOT / "irt-engine" / "data" / "item_bank_chc_v1.json"
-OUT_PATH = _IRT_BKT_ROOT / "irt-engine" / "data" / "phase4_simulation_report.json"
+BANK_PATH = IRT_DATA_DIR / "item_bank_chc_v1.json"
+OUT_PATH = IRT_DATA_DIR / "phase4_simulation_report.json"
 
 N_SEEDS = 10
 

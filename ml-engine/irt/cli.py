@@ -116,7 +116,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "Run the pipeline against a Postgres database, via "
             "irt.repository.PostgresRepository. DATABASE_URL is optional: "
-            "if omitted, it is resolved from backend/.env or the "
+            "if omitted, it is resolved from ml-engine/.env or the "
             "DATABASE_URL environment variable "
             "(irt.config.load_database_url)."
         ),

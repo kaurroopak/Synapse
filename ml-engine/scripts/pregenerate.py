@@ -23,7 +23,6 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # Batch runs aren't waiting on a student: allow slow generations rather than
 # falling back (the live server keeps its shorter timeout).
 os.environ.setdefault("OLLAMA_TIMEOUT_S", "300")

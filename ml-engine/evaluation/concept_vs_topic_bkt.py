@@ -1,7 +1,7 @@
 """
 Does concept-level BKT beat topic-level BKT?  Simulation on the portal's real
 item bank (176 Electricity/Magnetism questions, their IRT a/b/c and concept
-tags from dev.db) using the portal's real BKT engine (adaptive_service/bkt_mastery.py).
+tags from dev.db) using the portal's real BKT engine (adaptive/bkt_mastery.py).
 
 Simulated students (not BKT-generated, to avoid favouring either model):
   ability on concept k = theta + delta_k,   delta_k ~ N(0, sigma_c)
@@ -17,8 +17,8 @@ same responses; each attempt is sent to the engine exactly as the portal does
 primary concept). Predictions come from the engine's per-step p_known_before,
 p_guess, p_slip:  P(correct) = pL(1-s) + (1-pL)g.
 
-Usage (from ananya_code/irt-bkt-engine):
-  venv/bin/python evaluation/concept_vs_topic_bkt.py [dev.db] [irt-bkt-engine dir]
+Usage (from the ml-engine/ directory):
+  python -m evaluation.concept_vs_topic_bkt [path/to/dev.db]
 Requires questions tagged with concepts (QuestionConcept). Takes about 10 s.
 """
 import math
@@ -29,12 +29,9 @@ from collections import defaultdict
 
 from pathlib import Path
 
-_ENGINE = Path(__file__).resolve().parent.parent  # ananya_code/irt-bkt-engine
-_DEFAULT_DB = _ENGINE.parent.parent / "tanya_code" / "capstone-quiz-portal" / "backend" / "prisma" / "dev.db"
+from common.paths import PRISMA_DB as _DEFAULT_DB
 DB = sys.argv[1] if len(sys.argv) > 1 else str(_DEFAULT_DB)
-ENGINE = sys.argv[2] if len(sys.argv) > 2 else str(_ENGINE)
-sys.path.insert(0, ENGINE)
-from adaptive_service.bkt_mastery import BktObservation, BktPrior, update_topic_mastery  # noqa: E402
+from adaptive.bkt_mastery import BktObservation, BktPrior, update_topic_mastery  # noqa: E402
 
 N_STUDENTS = 200
 ATTEMPTS_PER_TOPIC = 2

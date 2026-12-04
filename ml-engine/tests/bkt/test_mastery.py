@@ -5,7 +5,6 @@ and expected-attempts-to-mastery forward simulation.
 
 import pytest
 import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from bkt import (
     MASTERY_THRESHOLD,

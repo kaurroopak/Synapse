@@ -16,9 +16,7 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 
-_IRT_ROOT = Path(__file__).resolve().parent.parent
-if str(_IRT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_IRT_ROOT))
+from common.paths import IRT_DATA_DIR
 
 from irt.calibration import CalibratedItem, fit_irt_mml, icc_3pl
 from irt.chc_dataset import CHCDataset, load_chc_dataset, load_chc_ground_truth
@@ -37,7 +35,7 @@ RESULTS_DIR = Path("/Users/ananya/Desktop/quiz-portal-results/results 2")
 DB_CSV = RESULTS_DIR / "irt_dataset_from_db_20261121_162743.csv"
 ITEM_GT_CSV = RESULTS_DIR / "irt_ground_truth_20261121_161959.csv"
 STUDENT_META_CSV = RESULTS_DIR / "student_metadata_150students_final.csv"
-OUT_REPORT = _IRT_ROOT / "data" / "phase3_evaluation_report.json"
+OUT_REPORT = IRT_DATA_DIR / "phase3_evaluation_report.json"
 
 CAT_LENGTHS = (5, 10, 20, 50)
 

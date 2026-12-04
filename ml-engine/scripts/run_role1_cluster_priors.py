@@ -16,9 +16,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 from sklearn.linear_model import Ridge
 
-_IRT_ROOT = Path(__file__).resolve().parent.parent
-if str(_IRT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_IRT_ROOT))
+from common.paths import IRT_DATA_DIR
 
 from irt.calibration import CalibratedItem, estimate_theta_eap, load_item_bank
 from irt.chc_dataset import load_chc_dataset, load_chc_ground_truth
@@ -30,8 +28,8 @@ RESULTS_DIR = Path("/Users/ananya/Desktop/quiz-portal-results/results 2")
 DB_CSV = RESULTS_DIR / "irt_dataset_from_db_20261121_162743.csv"
 ITEM_GT_CSV = RESULTS_DIR / "irt_ground_truth_20261121_161959.csv"
 STUDENT_META_CSV = RESULTS_DIR / "student_metadata_150students_final.csv"
-BANK_PATH = _IRT_ROOT / "data" / "item_bank_chc_v1.json"
-OUT_PATH = _IRT_ROOT / "data" / "role1_cluster_priors_report.json"
+BANK_PATH = IRT_DATA_DIR / "item_bank_chc_v1.json"
+OUT_PATH = IRT_DATA_DIR / "role1_cluster_priors_report.json"
 
 RHOS = (0.0, 0.3, 0.5, 0.7)
 

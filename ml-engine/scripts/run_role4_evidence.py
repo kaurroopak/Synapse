@@ -14,9 +14,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.cluster import KMeans
 
-_IRT_ROOT = Path(__file__).resolve().parent.parent
-if str(_IRT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_IRT_ROOT))
+from common.paths import IRT_DATA_DIR
 
 from irt.calibration import fit_irt_mml, icc_3pl, load_item_bank, make_quadrature_grid
 from irt.chc_dataset import CHCDataset, load_chc_dataset, load_chc_ground_truth
@@ -25,7 +23,7 @@ RESULTS_DIR = Path("/Users/ananya/Desktop/quiz-portal-results/results 2")
 DB_CSV = RESULTS_DIR / "irt_dataset_from_db_20261121_162743.csv"
 ITEM_GT_CSV = RESULTS_DIR / "irt_ground_truth_20261121_161959.csv"
 STUDENT_META_CSV = RESULTS_DIR / "student_metadata_150students_final.csv"
-OUT_PATH = _IRT_ROOT / "data" / "role4_evidence_report.json"
+OUT_PATH = IRT_DATA_DIR / "role4_evidence_report.json"
 
 
 def _subset(ds: CHCDataset, idx: np.ndarray) -> CHCDataset:
@@ -46,7 +44,7 @@ def _subset(ds: CHCDataset, idx: np.ndarray) -> CHCDataset:
 def main() -> None:
     ds = load_chc_dataset(DB_CSV, skip_policy="wrong", require_clean_file=True)
     gt = load_chc_ground_truth(ITEM_GT_CSV, STUDENT_META_CSV)
-    bank = load_item_bank(_IRT_ROOT / "data" / "item_bank_chc_v1.json")
+    bank = load_item_bank(IRT_DATA_DIR / "item_bank_chc_v1.json")
 
     # 1. KMeans segregation vs MML (a)
     total_scores = np.nanmean(ds.response_matrix, axis=1, keepdims=True)

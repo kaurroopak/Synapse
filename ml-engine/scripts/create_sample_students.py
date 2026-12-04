@@ -4,12 +4,12 @@ import random
 
 random.seed(42)
 
-ROOT = Path(__file__).resolve().parents[1]
+from common.paths import SAMPLE_DATA_DIR
 
-QUESTIONS_FILE = ROOT / "sample_data" / "questions.csv"
+QUESTIONS_FILE = SAMPLE_DATA_DIR / "questions.csv"
 
-STUDENTS_FILE = ROOT / "sample_data" / "students.csv"
-RESPONSES_FILE = ROOT / "sample_data" / "responses.csv"
+STUDENTS_FILE = SAMPLE_DATA_DIR / "students.csv"
+RESPONSES_FILE = SAMPLE_DATA_DIR / "responses.csv"
 
 # ----------------------------------------------------------
 # Load Questions

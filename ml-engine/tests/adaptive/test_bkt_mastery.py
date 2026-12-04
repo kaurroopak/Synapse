@@ -1,4 +1,4 @@
-"""Unit tests for adaptive_service.bkt_mastery (portal per-topic BKT mastery)."""
+"""Unit tests for adaptive.bkt_mastery (portal per-topic BKT mastery)."""
 
 from __future__ import annotations
 
@@ -7,11 +7,8 @@ from pathlib import Path
 
 import pytest
 
-_IRT_BKT_ROOT = Path(__file__).resolve().parent.parent.parent
-if str(_IRT_BKT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_IRT_BKT_ROOT))
 
-from adaptive_service.bkt_mastery import (  # noqa: E402
+from adaptive.bkt_mastery import (  # noqa: E402
     BktObservation,
     BktPrior,
     classify,

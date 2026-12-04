@@ -38,12 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional, Sequence
 
-_IRT_BKT_ROOT = Path(__file__).resolve().parent.parent
-_BKT_ENGINE_DIR = _IRT_BKT_ROOT / "bkt-engine"
-if str(_BKT_ENGINE_DIR) not in sys.path:
-    sys.path.insert(0, str(_BKT_ENGINE_DIR))
-
-from bkt import (  # noqa: E402
+from bkt import (
     MASTERY_THRESHOLD,
     BKTEngine,
     BKTSkillParameters,
@@ -52,7 +47,7 @@ from bkt import (  # noqa: E402
     derive_p_t_from_difficulty,
     seed_p_l0_from_irt,
 )
-from bkt.config import P_G_INFLATED, P_L_CLAMP_MAX, P_L_CLAMP_MIN, SEED_PRIOR_MAX, SEED_PRIOR_MIN  # noqa: E402
+from bkt.config import P_G_INFLATED, P_L_CLAMP_MAX, P_L_CLAMP_MIN, SEED_PRIOR_MAX, SEED_PRIOR_MIN
 
 # Shared with the IRT evaluator and Node (adaptiveService.ts) so a status
 # means the same thing everywhere.

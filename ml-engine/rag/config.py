@@ -5,9 +5,11 @@ config.py — Configuration for the RAG engine.
 import os
 from dotenv import load_dotenv
 
-_RAG_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_RAG_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # ml-engine/
 
-# Load .env file if present — use the .env in the rag-implementation directory
+from common import paths as _paths
+
+# Load .env file if present — use ml-engine/.env (shared with irt/config.py)
 # regardless of the working directory the server is started from.
 load_dotenv(os.path.join(_RAG_ROOT, ".env"))
 
@@ -62,7 +64,7 @@ CHROMA_PERSIST_DIR = os.environ.get("CHROMA_PERSIST_DIR", _default_db_path)
 
 # ── NCERT source PDFs ─────────────────────────────────────────────────────────
 NCERT_PDF_DIR = os.environ.get(
-    "NCERT_PDF_DIR", os.path.join(_RAG_ROOT, "data", "ncert_pdfs")
+    "NCERT_PDF_DIR", str(_paths.NCERT_PDF_DIR)
 )
 
 # file stem -> (store chapter group, NCERT chapter number, NCERT chapter title)
@@ -87,11 +89,9 @@ ALL_CHAPTERS = [
 PHYSICS_CHAPTERS = ALL_CHAPTERS  # backwards-compatible alias
 
 # ── Course dataset (question bank + learning material) ────────────────────────
-# Default: <workspace>/dataset/results, four levels above rag-implementation.
-_DATASET_DIR = os.environ.get(
-    "COURSE_DATASET_DIR",
-    os.path.abspath(os.path.join(_RAG_ROOT, "..", "..", "..", "..", "dataset", "results")),
-)
+# Default: <repo parent>/dataset/results (a folder next to the repo, not inside it;
+# unchanged from before the restructure). Set COURSE_DATASET_DIR to override.
+_DATASET_DIR = os.environ.get("COURSE_DATASET_DIR", str(_paths.COURSE_DATASET_DIR))
 QUESTION_BANK_CSV = os.environ.get("QUESTION_BANK_CSV", os.path.join(_DATASET_DIR, "calibrated_questions.csv"))
 LEARNING_MATERIAL_CSV = os.environ.get("LEARNING_MATERIAL_CSV", os.path.join(_DATASET_DIR, "learning_material.csv"))
 
@@ -117,6 +117,6 @@ OLLAMA_TIMEOUT_S = int(os.environ.get("OLLAMA_TIMEOUT_S", "170"))
 CHAT_HISTORY_MESSAGES = 6
 
 # ── Persistent tutor state (shared response cache + approach history) ────────
-TUTOR_STATE_DB = os.environ.get("TUTOR_STATE_DB", os.path.join(_RAG_ROOT, "data", "tutor_state.db"))
+TUTOR_STATE_DB = os.environ.get("TUTOR_STATE_DB", str(_paths.TUTOR_STATE_DB))
 # Bump when prompts change in a way that should invalidate cached responses.
 PROMPT_VERSION = "2026-12-03.2"

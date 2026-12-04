@@ -7,7 +7,6 @@ plus the seed concept notes.
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from rag.ingestion import rebuild_index
 

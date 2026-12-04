@@ -255,7 +255,8 @@ def test_demo_run_matches_csv_run_against_the_same_bundled_directory(capsys):
     demo_code = main(["--demo"])
     demo_out = capsys.readouterr().out
 
-    here = Path(__file__).resolve().parent.parent / "sample_data"
+    from common.paths import SAMPLE_DATA_DIR
+    here = SAMPLE_DATA_DIR
     csv_code = main(["--csv", str(here)])
     csv_out = capsys.readouterr().out
 

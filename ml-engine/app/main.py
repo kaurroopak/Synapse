@@ -1,27 +1,9 @@
-import sys
-import os
-from pathlib import Path
+"""FastAPI ML engine (IRT + BKT + adaptive evaluation + RAG tutor), port 8080.
 
-# ─── Robust path resolution for Windows ────────────────────────────────────────
-# demo_ui/backend.py is at:
-#   .../ananya_code/irt-bkt-engine/bkt-engine/demo_ui/backend.py
-#
-# We need to add:
-#   bkt-engine/          → for "from examples.mock_orchestrator import ..."
-#   irt-engine/          → for "from irt.theta import ..."
-#   rag-implementation/  → for "from integration.orchestrator import ..."
-
-_this_file   = Path(__file__).resolve()
-_demo_ui     = _this_file.parent           # bkt-engine/demo_ui/
-_bkt_engine  = _demo_ui.parent            # bkt-engine/
-_irt_bkt_root= _bkt_engine.parent         # irt-bkt-engine/
-_irt_engine  = _irt_bkt_root / "irt-engine"
-_rag_impl    = _irt_bkt_root / "rag-implementation"
-
-for _p in [str(_irt_bkt_root), str(_bkt_engine), str(_irt_engine), str(_rag_impl)]:
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
+Run from the repo root:   uvicorn app.main:app --app-dir ml-engine --port 8080
+or from ml-engine/:       uvicorn app.main:app --port 8080
+All filesystem locations come from common/paths.py (no sys.path manipulation).
+"""
 import json
 
 from fastapi import FastAPI, HTTPException
@@ -29,15 +11,16 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
 
+from common.paths import APP_DIR as _demo_ui, PRISMA_DB as _prisma_db
 from examples.mock_orchestrator import BKTOrchestrator, IRTItemBank, IRTStudentProfile, ConceptIRTInfo, PracticeQuestion
 from irt.theta import estimate_theta, AnswerRecord, QuestionIRTParameters
 from irt.mastery_initializer import initialize_mastery, ConceptAttempt
 from irt.bloom_mapper import difficulty_for
 
 from integration.orchestrator import RAGOrchestrator
-from data.seed_questions import get_tagged_questions
-from adaptive_service import AnswerInput, load_default_evaluator
-from adaptive_service.evaluator import portal_items_from_sqlite
+from rag.seed_questions import get_tagged_questions
+from adaptive import AnswerInput, load_default_evaluator
+from adaptive.evaluator import portal_items_from_sqlite
 
 app = FastAPI(title="BKT & IRT Interactive Quiz Engine")
 
@@ -64,7 +47,6 @@ except Exception as e:
     print(f"Error loading {CONCEPTS_FILE}: {e}")
 
 # Also load Prisma Topic UUID -> Topic.name so RAG prompts get human-readable names
-_prisma_db = _irt_bkt_root.parent.parent / "tanya_code" / "capstone-quiz-portal" / "backend" / "prisma" / "dev.db"
 if _prisma_db.exists():
     try:
         import sqlite3
@@ -407,7 +389,7 @@ def api_adaptive_evaluate(req: QuizEvaluationRequest):
     ).to_dict()
 
 # ── Computerised adaptive testing: next question after each answer ───────────
-from adaptive_service.cat import CatConfig, CatItem, expected_score, next_step as cat_next_step
+from adaptive.cat import CatConfig, CatItem, expected_score, next_step as cat_next_step
 
 
 class CatItemIn(BaseModel):
@@ -471,7 +453,7 @@ def api_adaptive_next_item(req: CatNextRequest):
 
 
 # ── BKT topic mastery: per-student, per-topic P(known) for the portal ────────
-from adaptive_service.bkt_mastery import BktObservation, BktPrior, update_topic_mastery
+from adaptive.bkt_mastery import BktObservation, BktPrior, update_topic_mastery
 
 
 class BktObservationIn(BaseModel):

@@ -22,17 +22,14 @@ import numpy as np
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 
-_BKT_ROOT = Path(__file__).resolve().parent.parent
-_IRT_BKT_ROOT = _BKT_ROOT.parent
-if str(_BKT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_BKT_ROOT))
+from common.paths import IRT_DATA_DIR
 
 from bkt.engine import BKTEngine
 from bkt.parameters import BKTSkillParameters, irt_p_correct, seed_p_l0_from_irt
 from bkt.simulation import fit_bkt_em
 from bkt.state import initial_state
 
-OUT_PATH = _IRT_BKT_ROOT / "irt-engine" / "data" / "role2_cluster_bkt_report.json"
+OUT_PATH = IRT_DATA_DIR / "role2_cluster_bkt_report.json"
 N_SEEDS = 10
 SHRINK_N0 = 20.0
 

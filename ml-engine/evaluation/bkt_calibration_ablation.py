@@ -5,8 +5,8 @@ re-implemented here with switches; the sanity line checks that the variant the
 portal now uses ("attempt", "irt", D=1) reproduces the real engine exactly.
 Before the fix, the "previous" variant reproduced the old engine to 4 decimals.
 
-Usage (from ananya_code/irt-bkt-engine):
-  venv/bin/python evaluation/bkt_calibration_ablation.py [dev.db] [irt-bkt-engine dir]
+Usage (from the ml-engine/ directory):
+  python -m evaluation.bkt_calibration_ablation [path/to/dev.db]
 Takes about 1 minute.
 
 Switches
@@ -23,13 +23,9 @@ from collections import defaultdict
 
 from pathlib import Path
 
-_ENGINE = Path(__file__).resolve().parent.parent  # ananya_code/irt-bkt-engine
-_DEFAULT_DB = _ENGINE.parent.parent / "tanya_code" / "capstone-quiz-portal" / "backend" / "prisma" / "dev.db"
+from common.paths import PRISMA_DB as _DEFAULT_DB
 DB = sys.argv[1] if len(sys.argv) > 1 else str(_DEFAULT_DB)
-ENGINE = sys.argv[2] if len(sys.argv) > 2 else str(_ENGINE)
-sys.path.insert(0, ENGINE)
-sys.path.insert(0, ENGINE + "/bkt-engine")
-from adaptive_service.bkt_mastery import BktObservation, BktPrior, update_topic_mastery  # noqa: E402
+from adaptive.bkt_mastery import BktObservation, BktPrior, update_topic_mastery  # noqa: E402
 from bkt import derive_p_g_from_irt, derive_p_s_from_irt, derive_p_t_from_difficulty, seed_p_l0_from_irt  # noqa: E402
 
 N_STUDENTS, ATTEMPTS, ITEMS, LEARN, THETA_SE, SIGMA_C = 200, 2, 10, 0.08, 0.3, 0.5

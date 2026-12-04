@@ -2,16 +2,14 @@
 seed_questions.py — Misconception-tagged questions for the RAG demo.
 """
 
-import os
 import json
+
+from common.paths import APP_DIR
 
 def get_tagged_questions():
     """Load questions.json from demo_ui and tag them with misconceptions."""
-    questions_file = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 
-        "bkt-engine", "demo_ui", "questions.json"
-    )
-    
+    questions_file = APP_DIR / "questions.json"
+
     with open(questions_file, "r") as f:
         questions = json.load(f)
         

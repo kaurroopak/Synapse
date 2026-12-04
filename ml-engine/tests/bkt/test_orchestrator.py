@@ -9,7 +9,6 @@ them from the IRT engine in production.
 
 import pytest
 import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from bkt import (
     BKTEngine,
@@ -26,8 +25,7 @@ from bkt.config import (
 )
 
 # Import the orchestrator from examples/
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples"))
-from mock_orchestrator import (
+from examples.mock_orchestrator import (
     BKTOrchestrator,
     ConceptIRTInfo,
     IRTItemBank,

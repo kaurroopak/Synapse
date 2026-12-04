@@ -150,7 +150,8 @@ def test_eap_handles_extreme_patterns_and_prior_centering() -> None:
 
 
 def test_chc_v1_artifact_exists_and_valid() -> None:
-    artifact = Path(__file__).resolve().parent.parent / "data" / "item_bank_chc_v1.json"
+    from common.paths import ITEM_BANK_CHC_PATH
+    artifact = ITEM_BANK_CHC_PATH
     assert artifact.exists()
     bank = load_item_bank(artifact)
     assert len(bank) >= 50

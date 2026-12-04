@@ -1,4 +1,4 @@
-"""Unit tests for adaptive_service.cat (next-item selection and stopping rules)."""
+"""Unit tests for adaptive.cat (next-item selection and stopping rules)."""
 
 from __future__ import annotations
 
@@ -8,11 +8,8 @@ from pathlib import Path
 
 import pytest
 
-_IRT_BKT_ROOT = Path(__file__).resolve().parent.parent.parent
-if str(_IRT_BKT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_IRT_BKT_ROOT))
 
-from adaptive_service.cat import CatConfig, CatItem, expected_score, next_step  # noqa: E402
+from adaptive.cat import CatConfig, CatItem, expected_score, next_step  # noqa: E402
 from irt.calibration import icc_3pl  # noqa: E402
 
 
@@ -108,7 +105,7 @@ def test_cat_recovers_ability_better_than_short_fixed_form():
             answered.append((it, answer(it)))
         err_cat.append((step.theta - true) ** 2)
         fixed = [(it, answer(it)) for it in pool[::2][:10]]  # spread-out fixed form
-        from adaptive_service.cat import estimate, prior_for
+        from adaptive.cat import estimate, prior_for
         est, _ = estimate(fixed, *prior_for(0.0, 1.0))
         err_fixed.append((est - true) ** 2)
     rmse = lambda e: (sum(e) / len(e)) ** 0.5

@@ -16,7 +16,6 @@ import pytest
 from datetime import datetime, timezone
 
 import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from bkt import (
     BKTEngine,

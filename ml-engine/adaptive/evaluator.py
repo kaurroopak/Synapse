@@ -25,16 +25,12 @@ logger = logging.getLogger(__name__)
 from scipy.optimize import brentq
 from scipy.stats import norm
 
-_IRT_BKT_ROOT = Path(__file__).resolve().parent.parent
-_IRT_ENGINE_DIR = _IRT_BKT_ROOT / "irt-engine"
-if str(_IRT_ENGINE_DIR) not in sys.path:
-    sys.path.insert(0, str(_IRT_ENGINE_DIR))
-
+from common.paths import CLUSTER_PRIORS_PATH, ITEM_BANK_CHC_PATH
 from irt.calibration import CalibratedItem, DEFAULT_C_3PL, estimate_theta_eap, icc_3pl, load_item_bank
 from irt.cluster_priors import ClusterPriorsModel, load_cluster_priors
 from irt.theta import AnswerRecord
 
-# Shared cutoffs aligned with tanya_code/capstone-quiz-portal/backend/src/services/adaptiveService.ts
+# Shared cutoffs aligned with backend/src/services/adaptiveService.ts
 MASTERY_CUTOFF = 0.85
 PROGRESSING_CUTOFF = 0.50
 THETA_MASTERY_CUT_SCORE = 0.0
@@ -46,8 +42,8 @@ DRIFT_SD = 0.3  # allows real ability change between sessions
 # enough that a topic's own answers dominate (same value as cat.topic_start).
 TOPIC_PRIOR_SD = 1.0
 
-DEFAULT_CHC_BANK_PATH = _IRT_ENGINE_DIR / "data" / "item_bank_chc_v1.json"
-DEFAULT_CLUSTER_PRIORS_PATH = _IRT_ENGINE_DIR / "data" / "cluster_priors.json"
+DEFAULT_CHC_BANK_PATH = ITEM_BANK_CHC_PATH
+DEFAULT_CLUSTER_PRIORS_PATH = CLUSTER_PRIORS_PATH
 
 
 def classify_mastery(mastery_probability: float) -> str:

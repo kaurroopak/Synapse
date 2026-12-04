@@ -1,4 +1,4 @@
-"""Integration tests for Phase 2 + A1-A4 adaptive_service and /api/v1/adaptive/evaluate."""
+"""Integration tests for Phase 2 + A1-A4 adaptive and /api/v1/adaptive/evaluate."""
 
 from __future__ import annotations
 
@@ -9,23 +9,17 @@ from pathlib import Path
 
 import pytest
 
-_IRT_BKT_ROOT = Path(__file__).resolve().parent.parent.parent
-_DEMO_UI = _IRT_BKT_ROOT / "bkt-engine" / "demo_ui"
-if str(_IRT_BKT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_IRT_BKT_ROOT))
-if str(_DEMO_UI) not in sys.path:
-    sys.path.insert(0, str(_DEMO_UI))
-
-from adaptive_service import (
+from adaptive import (
     MASTERY_CUTOFF,
     PROGRESSING_CUTOFF,
     AnswerInput,
     classify_mastery,
     load_default_evaluator,
 )
-from adaptive_service.evaluator import DEFAULT_CLUSTER_PRIORS_PATH, poisson_binomial_cdf
+from adaptive.evaluator import DEFAULT_CLUSTER_PRIORS_PATH, poisson_binomial_cdf
 from irt.cluster_priors import load_cluster_priors
-from backend import AdaptiveAnswerSubmit, QuizEvaluationRequest, api_adaptive_evaluate
+from app.main import AdaptiveAnswerSubmit, QuizEvaluationRequest, api_adaptive_evaluate
+from common.paths import ITEM_BANK_CHC_PATH
 
 
 def test_default_evaluator_loads_calibrated_chc_bank() -> None:
@@ -38,7 +32,7 @@ def test_default_evaluator_loads_calibrated_chc_bank() -> None:
 
 
 def test_a1_full_chc_quiz_returns_four_domain_masteries() -> None:
-    bank_path = _IRT_BKT_ROOT / "irt-engine" / "data" / "item_bank_chc_v1.json"
+    bank_path = ITEM_BANK_CHC_PATH
     items = json.loads(bank_path.read_text(encoding="utf-8"))["items"]
     evaluator = load_default_evaluator()
 
@@ -90,7 +84,7 @@ def test_a4_uncalibrated_questions_counted_and_all_uncalibrated_returns_unchange
     assert res_all_uncal.theta_se == pytest.approx(0.42)
 
     # Fix 1: Adding 5 unknown "Gf" questions answered wrong must NOT change theta or Gf z-score
-    bank_path = _IRT_BKT_ROOT / "irt-engine" / "data" / "item_bank_chc_v1.json"
+    bank_path = ITEM_BANK_CHC_PATH
     items = json.loads(bank_path.read_text(encoding="utf-8"))["items"]
     cal_answers = [
         AnswerInput(it["question_id"], it["chapter"], i % 2 == 0)
@@ -148,7 +142,7 @@ def test_fastapi_adaptive_evaluate_includes_theta_se_and_uncalibrated() -> None:
 
 
 def test_b1_b2_criterion_cuts_and_gap_z_scores() -> None:
-    bank_path = _IRT_BKT_ROOT / "irt-engine" / "data" / "item_bank_chc_v1.json"
+    bank_path = ITEM_BANK_CHC_PATH
     items = json.loads(bank_path.read_text(encoding="utf-8"))["items"]
     evaluator = load_default_evaluator()
 
@@ -205,7 +199,7 @@ def test_average_profile_gets_neutral_prior_and_disabled_by_default() -> None:
 
 def test_topic_mastery_uses_each_topics_own_answers() -> None:
     """Acing one domain and failing another must not give both the same mastery."""
-    bank_path = _IRT_BKT_ROOT / "irt-engine" / "data" / "item_bank_chc_v1.json"
+    bank_path = ITEM_BANK_CHC_PATH
     items = json.loads(bank_path.read_text(encoding="utf-8"))["items"]
     by_ch: dict = {}
     for it in items:
@@ -221,7 +215,7 @@ def test_topic_mastery_uses_each_topics_own_answers() -> None:
 
 def test_topic_mastery_lets_a_weak_student_master_a_topic() -> None:
     """A low stored theta must not cap mastery of a topic the student aced."""
-    bank_path = _IRT_BKT_ROOT / "irt-engine" / "data" / "item_bank_chc_v1.json"
+    bank_path = ITEM_BANK_CHC_PATH
     items = json.loads(bank_path.read_text(encoding="utf-8"))["items"]
     qids = [it["question_id"] for it in items if it["chapter"] == "Logical Reasoning"]
     answers = [AnswerInput(q, "quiz", True) for q in qids]

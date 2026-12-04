@@ -19,10 +19,9 @@ Neither engine imports the other — this orchestrator is the integration seam.
 
 from __future__ import annotations
 
-import sys
-import os
-# Allow running from examples/ directory
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+# TODO: despite living in examples/, this module is imported by production code
+# (app/main.py) and by demo/. Consider promoting it to a real package (e.g.
+# bkt/orchestrator.py) in a follow-up; kept here so this restructure is move-only.
 
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple

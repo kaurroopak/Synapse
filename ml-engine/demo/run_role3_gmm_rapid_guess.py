@@ -16,18 +16,15 @@ import numpy as np
 from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.mixture import GaussianMixture
 
-_BKT_ROOT = Path(__file__).resolve().parent.parent
-_IRT_BKT_ROOT = _BKT_ROOT.parent
-if str(_BKT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_BKT_ROOT))
+from common.paths import IRT_DATA_DIR
 
 from bkt.engine import BKTEngine
 from bkt.parameters import BKTSkillParameters
 from bkt.simulation import fit_bkt_em, simulate_longitudinal_cohort
 from bkt.state import initial_state
 
-BANK_PATH = _IRT_BKT_ROOT / "irt-engine" / "data" / "item_bank_chc_v1.json"
-OUT_PATH = _IRT_BKT_ROOT / "irt-engine" / "data" / "role3_gmm_rapid_guess_report.json"
+BANK_PATH = IRT_DATA_DIR / "item_bank_chc_v1.json"
+OUT_PATH = IRT_DATA_DIR / "role3_gmm_rapid_guess_report.json"
 
 N_SEEDS = 10
 RT_MEDIANS = (800.0, 1300.0, 2000.0)

@@ -1,7 +1,7 @@
 """
 import_calibrated_csvs.py — Imports calibrated_questions.csv and learning_material.csv
 into Prisma SQLite (dev.db) and merges the calibrated (a, b, c) parameters
-into irt-engine/data/item_bank_chc_v1.json.
+into data/irt/item_bank_chc_v1.json.
 """
 
 from __future__ import annotations
@@ -16,9 +16,10 @@ from pathlib import Path
 QUESTIONS_CSV = Path("/Users/ananya/Downloads/files/calibrated_questions.csv")
 MATERIAL_CSV = Path("/Users/ananya/Downloads/files/learning_material.csv")
 
-ROOT = Path(__file__).resolve().parents[4]
-DB_PATH = ROOT / "tanya_code" / "capstone-quiz-portal" / "backend" / "prisma" / "dev.db"
-BANK_PATH = ROOT / "ananya_code" / "irt-bkt-engine" / "irt-engine" / "data" / "item_bank_chc_v1.json"
+from common.paths import ITEM_BANK_CHC_PATH, PRISMA_DB
+
+DB_PATH = PRISMA_DB
+BANK_PATH = ITEM_BANK_CHC_PATH
 
 
 def now_iso() -> str:

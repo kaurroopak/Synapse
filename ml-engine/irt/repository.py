@@ -324,10 +324,10 @@ class CSVRepository(IRTRepository):
     @classmethod
     def from_default_sample_data(cls) -> "CSVRepository":
         """Convenience constructor pointing at this repository's own
-        sample_data/ folder (../sample_data relative to irt/), so callers
+        data/sample/ folder (see common/paths.py), so callers
         (and the demo script) don't need to know the on-disk layout."""
-        here = Path(__file__).resolve().parent
-        return cls(here.parent / "sample_data")
+        from common.paths import SAMPLE_DATA_DIR
+        return cls(SAMPLE_DATA_DIR)
 
     # -- internal loading -------------------------------------------------
 
@@ -492,7 +492,7 @@ class PostgresRepository(IRTRepository):
     tests inject a fake connection without a real Postgres server — see
     tests/test_repository.py) or omit it and let the repository open its
     own connection lazily, resolved via config.load_database_url()
-    (override > backend/.env > DATABASE_URL environment variable).
+    (override > ml-engine/.env > DATABASE_URL environment variable).
     psycopg2 itself is only imported at that point (see module docstring,
     "Why psycopg2 is imported lazily").
     """

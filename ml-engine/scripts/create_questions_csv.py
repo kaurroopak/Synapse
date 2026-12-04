@@ -1,10 +1,10 @@
 import pandas as pd
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from common.paths import IRT_DATA_DIR, SAMPLE_DATA_DIR
 
-INPUT_FILE = ROOT / "data" / "Synapse_Quiz_30Q.xlsx"
-OUTPUT_FILE = ROOT / "sample_data" / "questions.csv"
+INPUT_FILE = IRT_DATA_DIR / "Synapse_Quiz_30Q.xlsx"
+OUTPUT_FILE = SAMPLE_DATA_DIR / "questions.csv"
 
 # Row 2 contains headers
 df = pd.read_excel(INPUT_FILE, header=1)

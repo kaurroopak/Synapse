@@ -190,7 +190,7 @@ _validate_buckets()
 
 
 def load_database_url(override: Optional[str] = None) -> str:
-    """Resolve DATABASE_URL: explicit override > backend/.env > environment.
+    """Resolve DATABASE_URL: explicit override > ml-engine/.env > environment.
     Only used by the Postgres repository path; CSV-mode callers never need
     this."""
     if override:

@@ -12,10 +12,7 @@ from typing import Callable, Dict, List, Tuple
 
 import numpy as np
 
-# Ensure irt/ is importable when running as a script
-_IRT_ROOT = Path(__file__).resolve().parent.parent
-if str(_IRT_ROOT) not in sys.path:
-    sys.path.insert(0, str(_IRT_ROOT))
+from common.paths import IRT_DATA_DIR
 
 from irt.calibration import (
     CalibrationResult,
@@ -35,7 +32,7 @@ RESULTS_DIR = Path("/Users/ananya/Desktop/quiz-portal-results/results 2")
 DB_CSV = RESULTS_DIR / "irt_dataset_from_db_20261121_162743.csv"
 ITEM_GT_CSV = RESULTS_DIR / "irt_ground_truth_20261121_161959.csv"
 STUDENT_META_CSV = RESULTS_DIR / "student_metadata_150students_final.csv"
-OUT_BANK = _IRT_ROOT / "data" / "item_bank_chc_v1.json"
+OUT_BANK = IRT_DATA_DIR / "item_bank_chc_v1.json"
 
 
 def _subset_dataset(ds: CHCDataset, indices: np.ndarray) -> CHCDataset:

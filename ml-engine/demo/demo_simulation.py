@@ -1,7 +1,3 @@
-import sys
-import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-
 from demo.personas import build_personas
 from demo.events import classify_event
 from demo.renderer import render_table

@@ -3,7 +3,7 @@
 Two scripts that test the portal's BKT mastery model against simulated students.
 They use the **real** item bank (the 176 Electricity and Magnetism questions in
 `dev.db`, with their calibrated IRT a/b/c and concept tags) and the **real**
-portal BKT code (`adaptive_service/bkt_mastery.py`). Only the students'
+portal BKT code (`adaptive/bkt_mastery.py`). Only the students'
 answers are simulated: there is no real response data on these questions yet
 (`dataset/results/irt_responses_150students_final.csv` covers only the 50-item
 cognitive test).
@@ -73,7 +73,7 @@ Classic BKT students:
 The main cause was a slip rate capped at about 0.15: "knows the topic" meant
 near-perfect even on very hard items. Adding learning after every question
 pushed mastery up during a quiz. The current setting (in
-`adaptive_service/bkt_mastery.py`) is:
+`adaptive/bkt_mastery.py`) is:
 
 - `P(correct | known) = P3PL(θ + D)` and `P(correct | not known) = P3PL(θ − D)`, with D = 1
 - learning (P(T)) applied once between attempts
