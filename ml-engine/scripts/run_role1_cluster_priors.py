@@ -3,7 +3,7 @@ run_role1_cluster_priors.py — Role 1 (revised):
   - Evaluates starting-theta priors across 4 feature-theta correlations rho in {0.0, 0.3, 0.5, 0.7}.
   - 5-fold CV (fitting KMeans / LinearRegression on training students' EAP theta only).
   - Compares N(0,1) baseline vs hard KMeans vs soft KMeans vs Linear Regression at k=5 and k=10.
-  - Exports `irt-engine/data/role1_cluster_priors_report.json`.
+  - Exports `data/irt/role1_cluster_priors_report.json`.
 """
 
 from __future__ import annotations

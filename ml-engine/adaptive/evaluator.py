@@ -1,7 +1,7 @@
 """
 evaluator.py — Phase 2 production adaptive evaluator.
 
-Replaces the placeholder heuristic in demo_ui/backend.py with:
+Replaces the placeholder heuristic in app/main.py with:
 1. Calibrated 3PL item bank keyed by database `question_id` (`item_bank_chc_v1.json`).
 2. EAP theta estimation centered on `current_theta` (`prior_mean=current_theta`).
 3. Per-domain/topic IRT mastery probabilities P(theta >= cut_score | responses).

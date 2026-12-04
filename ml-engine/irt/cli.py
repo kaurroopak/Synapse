@@ -89,8 +89,8 @@ def build_parser() -> argparse.ArgumentParser:
             "examples:\n"
             "  %(prog)s --demo\n"
             "  %(prog)s --demo --student S1 --student S2\n"
-            "  %(prog)s --csv sample_data\n"
-            "  %(prog)s --csv sample_data --verbose\n"
+            "  %(prog)s --csv ../data/sample\n"
+            "  %(prog)s --csv ../data/sample --verbose\n"
             "  %(prog)s --postgres\n"
             "  %(prog)s --postgres postgresql://user:pass@host:5432/synapse\n"
         ),

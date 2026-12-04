@@ -14,10 +14,10 @@ Run with:
     python -m scripts.demo_cli
 
 Everything below can equally be run directly from a shell (from the
-repository root, so the relative --csv path resolves):
+ml-engine/ directory, so the relative --csv path resolves):
     python -m irt --demo
     python -m irt --demo --student S1 --student S2
-    python -m irt --csv sample_data --verbose
+    python -m irt --csv ../data/sample --verbose
     python -m irt --csv /this/path/does/not/exist
     python -m irt --help
 """
@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from typing import List
 
+from common.paths import SAMPLE_DATA_DIR
 from irt.cli import main
 
 
@@ -63,7 +64,7 @@ def main_demo() -> None:
     # 3. --csv pointed explicitly at a data directory, with --verbose to
     #    show the item-bank section (cluster membership, flagged
     #    discriminators) that --demo's concise output above hides.
-    _run("explicit --csv DATA_DIR, --verbose", ["--csv", "sample_data", "--verbose"])
+    _run("explicit --csv DATA_DIR, --verbose", ["--csv", str(SAMPLE_DATA_DIR), "--verbose"])
 
     # 4. A student_id that does not exist: proves the CLI reports it as a
     #    skipped student rather than crashing the whole run (mirrors
