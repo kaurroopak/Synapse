@@ -1,0 +1,49 @@
+# ── Node ────────────────────────────────────────────────
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+npm-debug.log*
+
+# ── Python ──────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ── Environment (never commit secrets; keep the examples) ──
+.env
+.env.*
+!.env.example
+
+# ── Databases ───────────────────────────────────────────
+# Ignore all SQLite files except the two that ship with the repo:
+#   backend/prisma/dev.db   - demo database (Vercel bundles it, the ML engine reads it)
+#   data/tutor_state.db     - curated tutor response cache (cannot be regenerated offline)
+*.db
+*.db-journal
+!backend/prisma/dev.db
+!data/tutor_state.db
+
+# ── Generated at runtime ────────────────────────────────
+ml-engine/chroma_db/
+ml-engine/app/questions.json
+ml-engine/app/concepts.json
+ml-engine/app/edges.json
+backend/uploads/*
+!backend/uploads/.gitkeep
+sample_template.xlsx
+*.log
+
+# ── OS / IDE ────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

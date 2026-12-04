@@ -1,0 +1,18 @@
+[project]
+name = "synapse-ml-engine"
+version = "0.1.0"
+description = "Synapse ML engine: IRT, BKT, adaptive testing and RAG tutor (FastAPI, port 8080)"
+requires-python = ">=3.10"
+
+# Dependencies are pinned in requirements.txt; this file only configures tooling.
+# Everything under ml-engine/ is imported as a top-level package (irt, bkt, rag,
+# adaptive, integration, ...), so run tools from ml-engine/ (or use
+# `pip install -e ml-engine` with the optional [tool.setuptools] block below).
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
+
+[tool.setuptools]
+packages = ["common", "irt", "bkt", "adaptive", "rag", "integration", "examples", "demo", "evaluation", "scripts", "app"]
