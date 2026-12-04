@@ -1,3 +1,5 @@
+> **Note:** this document was written before the repository was restructured. Folder names such as `irt-engine/`, `bkt-engine/`, `rag-implementation/`, `sample_data/` and `demo_ui/` now map to `ml-engine/irt`, `ml-engine/bkt`, `ml-engine/rag`, `data/sample`, `ml-engine/app`. See [docs/MIGRATION.md](../MIGRATION.md) for the full table.
+
 # BKT Engine
 
 > **Bayesian Knowledge Tracing** — a production-ready, fully modular Hidden Markov Model engine for tracking student skill mastery in real-time, with optional IRT-driven dynamic parameter derivation.

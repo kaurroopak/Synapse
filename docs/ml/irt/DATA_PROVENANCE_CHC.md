@@ -1,3 +1,5 @@
+> **Note:** this document was written before the repository was restructured. Folder names such as `irt-engine/`, `bkt-engine/`, `rag-implementation/`, `sample_data/` and `demo_ui/` now map to `ml-engine/irt`, `ml-engine/bkt`, `ml-engine/rag`, `data/sample`, `ml-engine/app`. See [docs/MIGRATION.md](../../MIGRATION.md) for the full table.
+
 # CHC 150-Student Dataset — Data Provenance & Hygiene Notes
 
 ## Canonical Fitting Source

@@ -1,3 +1,5 @@
+> **Note:** this document was written before the repository was restructured. Folder names such as `irt-engine/`, `bkt-engine/`, `rag-implementation/`, `sample_data/` and `demo_ui/` now map to `ml-engine/irt`, `ml-engine/bkt`, `ml-engine/rag`, `data/sample`, `ml-engine/app`. See [docs/MIGRATION.md](../../MIGRATION.md) for the full table.
+
 # RESEARCH_CONTRIBUTION.md
 
 **This document exists to draw one line clearly and repeatedly: everything under "Our Hybrid IRT" below is this project's own proposed engineering framework. It has not been published, peer-reviewed, or validated against real classroom data at the time of writing. Where classical IRT is described, it is described as the established baseline this project departs from — never as a description of what this project's Hybrid IRT architecture already is in the literature.**

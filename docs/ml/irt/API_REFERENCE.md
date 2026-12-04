@@ -1,3 +1,5 @@
+> **Note:** this document was written before the repository was restructured. Folder names such as `irt-engine/`, `bkt-engine/`, `rag-implementation/`, `sample_data/` and `demo_ui/` now map to `ml-engine/irt`, `ml-engine/bkt`, `ml-engine/rag`, `data/sample`, `ml-engine/app`. See [docs/MIGRATION.md](../../MIGRATION.md) for the full table.
+
 # API_REFERENCE.md
 
 Complete public API for every module in `irt/`. Every signature, field name, and exception below was extracted directly from the current source (`inspect`-verified, not transcribed from memory), so this document should let another developer use the engine without reading the implementation.

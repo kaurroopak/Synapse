@@ -1,203 +1,156 @@
-# 🚀 Synapse Physics — Adaptive Class 10 Learning Platform
+# Synapse Physics — Adaptive Class 10 Learning Platform
 
-> **IRT + BKT Powered · NCERT Aligned · JEE-Style Quiz Portal**
+IRT + BKT powered, NCERT aligned, JEE-style quiz portal. A capstone project made of three services:
 
-A full-stack adaptive learning platform for Class 10 Physics, combining:
-- **React + Vite frontend** — JEE NTA-style quiz portal with dark UI
-- **Node.js + Express backend** — REST API with Prisma ORM + SQLite
-- **Python FastAPI ML Engine** — IRT (2PL) + BKT (HMM) adaptive scoring + RAG AI Tutor
+- **frontend/** — React + Vite quiz portal (port **5173**)
+- **backend/** — Node.js + Express + Prisma (SQLite) REST API (port **5000**)
+- **ml-engine/** — Python FastAPI service: IRT ability estimation, BKT mastery tracking, adaptive testing and a RAG AI tutor (port **8080**)
 
----
-
-## 📁 Project Structure
+## Folder map
 
 ```
-Capstone-Combine/
-├── start.ps1                          ← 🟢 ONE-CLICK LAUNCHER (run this!)
-│
-├── tanya_code/capstone-quiz-portal/
-│   ├── backend/                       ← Express + Prisma (Port 5000)
-│   │   ├── src/
-│   │   │   ├── index.ts               ← Server entry point
-│   │   │   ├── routes/                ← All API routes
-│   │   │   ├── controllers/           ← Auth, Quiz, Analytics, AI Tutor
-│   │   │   ├── services/              ← adaptiveService (bridges to Python ML)
-│   │   │   └── middleware/            ← JWT auth, file upload
-│   │   ├── prisma/
-│   │   │   ├── schema.prisma          ← Database models
-│   │   │   ├── seed.ts                ← Basic seed
-│   │   │   ├── seedPhysics.ts         ← Physics chapters + questions seed
-│   │   │   └── seedSynapse.ts         ← Synapse knowledge graph seed
-│   │   └── .env                       ← ✅ Created — DB + JWT + ML URL
-│   │
-│   └── frontend/                      ← React + Vite (Port 5173)
-│       └── src/
-│           ├── pages/student/         ← Dashboard, Quiz, AI Tutor, Progress
-│           ├── pages/teacher/         ← Analytics, Quiz Management, Reports
-│           └── api/client.ts          ← Axios → http://localhost:5000/api
-│
-└── ananya_code/irt-bkt-engine/
-    ├── setup_venv.ps1                 ← Python environment setup
-    ├── requirements_combined.txt      ← All Python deps in one file
-    ├── bkt-engine/
-    │   ├── bkt/                       ← BKT HMM implementation
-    │   ├── examples/                  ← BKT orchestrator mock
-    │   └── demo_ui/
-    │       └── backend.py             ← FastAPI ML Engine (Port 8080)
-    ├── irt-engine/
-    │   └── irt/                       ← 2PL IRT theta estimation
-    └── rag-implementation/
-        └── integration/               ← RAG orchestrator for AI Tutor
+.
+├── frontend/            React + Vite app
+├── backend/             Express + Prisma API
+│   ├── src/             controllers, routes, services (adaptiveService.ts bridges to the ML engine)
+│   ├── prisma/          schema, migrations, seeds, dev.db (demo database, tracked on purpose)
+│   ├── scripts/         content/concept import and backfill scripts (ts-node)
+│   └── tests/           node:test suites
+├── api/                 Vercel serverless entry (runs the Express app as one function)
+├── ml-engine/           ALL Python. Import root: run tools from this folder
+│   ├── app/             FastAPI app (app.main:app) + static demo UI
+│   ├── irt/  bkt/  adaptive/  rag/  integration/   engine packages
+│   ├── examples/  demo/  evaluation/               orchestrator mock, simulations, BKT evaluation
+│   ├── common/paths.py  single source of filesystem paths
+│   ├── scripts/         calibration, evidence, seeding, tutor-cache tools (python -m scripts.<name>)
+│   ├── tests/           pytest suites: irt/ bkt/ demo/ adaptive/
+│   └── requirements.txt  pyproject.toml  .env.example
+├── data/                item bank, KG workbooks, sample CSVs, NCERT PDFs, tutor_state.db (see data/README.md)
+├── scripts/             start.ps1 (launcher), setup_venv.ps1, dev/ (ad-hoc API test scripts)
+├── docs/                DEPLOY.md, MIGRATION.md, DATAFLOW.md, ml/ (engine design docs)
+├── docker-compose.yml   optional Postgres + Redis
+├── vercel.json  package.json  start.ps1 (shim for scripts\start.ps1)
 ```
 
----
+## Prerequisites
 
-## ⚡ Quick Start (3 steps)
+Node.js 20+ LTS, Python 3.10+, Git. Windows + PowerShell is the primary target.
 
-### Step 1 — Prerequisites (install once)
-
-| Tool | Version | Download |
-|------|---------|----------|
-| Node.js | v20+ LTS | https://nodejs.org |
-| Python | v3.10+ | https://python.org |
-| Git | Latest | https://git-scm.com |
-
-### Step 2 — First-time Setup
-
-Open **PowerShell** in this folder and run:
+## First-time setup (PowerShell, from the repo root)
 
 ```powershell
-# Install backend dependencies + set up database
-cd tanya_code\capstone-quiz-portal\backend
+# Backend
+cd backend
+Copy-Item .env.example .env          # then edit JWT_SECRET
 npm install
 npx prisma generate
-npx prisma migrate dev --name init
-npx ts-node prisma/seed.ts
+npx prisma migrate deploy            # applies migrations to backend/prisma/dev.db
+cd ..
 
-# Install frontend dependencies
-cd ..\..\..
-cd tanya_code\capstone-quiz-portal\frontend
-npm install
+# Frontend
+cd frontend; npm install; cd ..
 
-# Set up Python ML engine
-cd ..\..\..
-cd ananya_code\irt-bkt-engine
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements_combined.txt
+# ML engine (one venv at the repo root)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r ml-engine/requirements.txt
+cd ml-engine
+Copy-Item .env.example .env          # optional: Ollama / path overrides
+python -m scripts.parse_excel        # generates app/questions.json, concepts.json, edges.json
+cd ..
 ```
 
-> **ExecutionPolicy error?** Run: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
+> `scripts\setup_venv.ps1` does the venv + `pip install` part for you.
+> ExecutionPolicy error? `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
 
-### Step 3 — Launch Everything
+## Run all three services
 
 ```powershell
-# From the root Capstone-Combine folder:
-.\start.ps1
+.\start.ps1        # opens 3 windows and the browser
 ```
 
-This opens 3 PowerShell windows and launches:
-- 🟢 Backend at `http://localhost:5000`
-- 🔵 ML Engine at `http://localhost:8080`  
-- 🟡 Frontend at `http://localhost:5173`
+Or manually, in three windows:
 
-Then opens your browser automatically! 🎉
+| Service | Directory | Command | URL |
+|---|---|---|---|
+| Backend | `backend\` | `npm run dev` | http://localhost:5000/health |
+| ML engine | `ml-engine\` (venv active) | `uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload` | http://localhost:8080/docs |
+| Frontend | `frontend\` | `npm run dev` | http://localhost:5173 |
 
----
+Root shortcuts (after `npm install` at the root): `npm run dev:all`, `npm run dev:backend|dev:ml|dev:frontend`.
 
-## 🏗️ Manual Start (alternative)
+## Tests
 
-Open 3 separate PowerShell windows:
+```powershell
+cd backend;   npm test                      # node:test (needs `npx prisma generate` first)
+cd frontend;  npm run build                 # type-check + production build
+cd ml-engine; python -m pytest              # all Python suites (irt, bkt, demo, adaptive)
+cd ml-engine; python -m pytest tests/irt    # one module
+```
 
-| Window | Directory | Command |
-|--------|-----------|---------|
-| 🟢 Backend | `backend\` | `npm run dev` |
-| 🔵 Python ML | `demo_ui\` | `uvicorn backend:app --port 8080 --reload` |
-| 🟡 Frontend | `frontend\` | `npm run dev` |
+## Environment variables
 
----
+Every variable is documented in the `.env.example` next to the code that reads it:
+[`backend/.env.example`](backend/.env.example), [`frontend/.env.example`](frontend/.env.example),
+[`ml-engine/.env.example`](ml-engine/.env.example). Real `.env` files are git-ignored.
 
-## 🧪 Test Accounts
+## Data and generated files
 
-After seeding, create accounts via the signup page:
+- `backend/prisma/dev.db` — demo SQLite database. Tracked on purpose: Vercel bundles it and the ML engine reads it.
+- `data/tutor_state.db` — curated tutor response cache. Tracked on purpose.
+- `ml-engine/chroma_db/` — vector store, generated by `python -m rag.cli --ingest` (git-ignored).
+- `ml-engine/app/{questions,concepts,edges}.json` — generated by `python -m scripts.parse_excel` (git-ignored).
 
-| Role | Username | Email | Password |
-|------|----------|-------|----------|
-| Student | `student1` | `s1@test.com` | `password123` |
-| Teacher | `teacher1` | `t1@test.com` | `password123` |
+## RAG tutor and other ML commands (from `ml-engine\`)
 
----
+```powershell
+python -m rag.cli --ingest            # build the vector store from data/ncert_pdfs
+python -m rag.cli --tutor E01         # try the tutor for a concept
+python -m scripts.pregenerate --dry-run
+python -m scripts.tutor_cache stats
+python -m evaluation.concept_vs_topic_bkt
+python -m irt --demo
+```
 
-## 📊 Features
+## Deployment
 
-### Student
-- **Dashboard** — IRT θ (theta) ability score, BKT mastery %, streak, accuracy
-- **Take Quiz** — JEE NTA-style exam with timer & question palette
-- **AI Tutor** — Ask Physics questions, get NCERT-aligned Socratic hints
-- **Study Material** — NCERT notes, formulas, worked examples per topic
-- **Knowledge Graph** — Visual concept map with mastery overlay
-- **My Progress** — Historical quiz performance charts
+See [docs/DEPLOY.md](docs/DEPLOY.md). On Vercel the **Root Directory is now the repository root**.
 
-### Teacher
-- **Dashboard** — Class overview: avg score, at-risk students
-- **Quiz Management** — Create quizzes, upload Excel questions
-- **Analytics** — Per-student & per-quiz drill-down, concept heatmap
-- **PTM Report** — One-click printable Parent-Teacher Meeting PDF
-- **Knowledge Graph** — Full class mastery visualization
+## Test accounts
 
----
+| Role | Email | Password |
+|---|---|---|
+| Student | `student@quiz.com` | `password123` |
+| Teacher | `teacher@quiz.com` | `password123` |
 
-## 📋 Excel Question Upload Format
+(Accounts from the shipped `dev.db`; you can also sign up from the UI.)
+
+## Features
+
+**Student:** dashboard (IRT theta, BKT mastery, streak), JEE-style quiz with timer and palette, adaptive quiz, AI tutor, study material and recommended study, knowledge graph / skill tree, progress charts.
+**Teacher:** class dashboard, quiz management with Excel upload, analytics and concept heatmap, knowledge-graph view.
+
+### Excel question upload format
 
 | Column | Required | Example |
-|--------|----------|---------|
-| `question` | ✅ | "What is the speed of light in vacuum?" |
-| `option_a` | ✅ | "3 × 10⁸ m/s" |
-| `option_b` | ✅ | "3 × 10⁶ m/s" |
-| `option_c` | ✅ | "3 × 10¹⁰ m/s" |
-| `option_d` | ✅ | "3 × 10⁴ m/s" |
-| `answer` | ✅ | "A" (must be A, B, C, or D) |
-| `difficulty` | ✅ | "EASY", "MEDIUM", or "HARD" |
-| `image` | ❌ | `diagram.png` (filename only) |
+|---|---|---|
+| `question` | yes | "What is the speed of light in vacuum?" |
+| `option_a` … `option_d` | yes | "3 × 10⁸ m/s" |
+| `answer` | yes | `A`, `B`, `C` or `D` |
+| `difficulty` | yes | `EASY`, `MEDIUM` or `HARD` |
+| `image` | no | `diagram.png` (filename only) |
 
----
+## Troubleshooting
 
-## 🔧 Troubleshooting
+- **Cannot find module** → delete `node_modules`, run `npm install`.
+- **Port in use** → `netstat -ano | findstr :5000`, then `taskkill /PID <PID> /F`.
+- **`ModuleNotFoundError: irt` / `rag` / `app`** → you are not in `ml-engine\`; run Python tools from there.
+- **ML engine prints "Error loading ...questions.json"** → run `python -m scripts.parse_excel` from `ml-engine\`.
+- **Frontend blank page** → check http://localhost:5000/health.
 
-**"Cannot find module"** → `Remove-Item -Recurse -Force node_modules; npm install`
+## API summary
 
-**Prisma migration fails** → `npx prisma migrate reset --force; npx prisma migrate dev --name init`
+Backend (5000): `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/chapters`, `GET|POST /api/ai-tutor/chat`, `POST /api/quizzes/:id/start`, `POST /api/attempts/:id/submit`, `GET /api/analytics/student|teacher`, `GET /api/knowledge-graph/me`.
+ML engine (8080): `POST /api/v1/adaptive/evaluate`, `POST /api/v1/tutor/grounded-explain`, `GET /docs`.
 
-**Port already in use** → `netstat -ano | findstr :5000` then `taskkill /PID <PID> /F`
-
-**Python venv activation blocked** → `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
-
-**Frontend blank page** → Check backend is running at `http://localhost:5000/health`
-
----
-
-## 🔗 API Endpoints Summary
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/api/auth/signup` | Register new user |
-| POST | `/api/auth/login` | Login, get JWT |
-| GET | `/api/chapters` | List all chapters & topics |
-| GET/POST | `/api/ai/ask` | AI Tutor chat |
-| POST | `/api/quizzes/:id/start` | Start quiz attempt |
-| POST | `/api/attempts/:id/submit` | Submit quiz |
-| GET | `/api/analytics/student` | Student dashboard data |
-| GET | `/api/analytics/teacher` | Teacher dashboard data |
-| GET | `/api/knowledge-graph/me` | Student knowledge graph |
-
-**Python ML Engine (Port 8080):**
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/api/v1/adaptive/evaluate` | IRT theta + BKT mastery update |
-| POST | `/api/v1/tutor/grounded-explain` | RAG-grounded AI hint |
-| GET | `/docs` | FastAPI Swagger UI |
-
----
-
-*Synapse Physics v1.0 — Built for real classroom use*
+More: [docs/DATAFLOW.md](docs/DATAFLOW.md), [docs/ml/](docs/ml/), [docs/MIGRATION.md](docs/MIGRATION.md).

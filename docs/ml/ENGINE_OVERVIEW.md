@@ -1,3 +1,5 @@
+> **Note:** this document was written before the repository was restructured. Folder names such as `irt-engine/`, `bkt-engine/`, `rag-implementation/`, `sample_data/` and `demo_ui/` now map to `ml-engine/irt`, `ml-engine/bkt`, `ml-engine/rag`, `data/sample`, `ml-engine/app`. See [docs/MIGRATION.md](../MIGRATION.md) for the full table.
+
 # Synapse: Hybrid IRT + BKT + RAG Adaptive Engine
 
 Synapse is an intelligent, adaptive learning engine that combines **Item Response Theory (IRT)**, **Bayesian Knowledge Tracing (BKT)**, and **Retrieval-Augmented Generation (RAG)**. It dynamically estimates student ability, tracks concept mastery in real-time, and provides highly personalized, Socratic AI tutoring when a student struggles with specific concepts.
