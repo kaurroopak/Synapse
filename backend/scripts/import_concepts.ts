@@ -18,7 +18,7 @@ import * as fs from 'fs';
 import * as XLSX from 'xlsx';
 import prisma from '../src/config/db';
 
-const DEFAULT_XLSX = path.resolve(__dirname, '../../../../ananya_code/irt-bkt-engine/Synapse_KG_Concepts.xlsx');
+const DEFAULT_XLSX = path.resolve(__dirname, '../../data/knowledge-graph/Synapse_KG_Concepts_ncert_section.xlsx');
 const MAP_FILE = path.resolve(__dirname, '../prisma/data/concept_topics.json');
 
 const clean = (v: unknown): string | null => {

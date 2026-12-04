@@ -5,13 +5,13 @@
 #
 # HOW TO RUN:
 #   Right-click start.ps1 → "Run with PowerShell"
-#   OR in PowerShell:  .\start.ps1
+#   OR in PowerShell, from the repo root:  .\start.ps1   (or .\scripts\start.ps1)
 
-$rootDir = $PSScriptRoot
-$backendDir  = Join-Path $rootDir "tanya_code\capstone-quiz-portal\backend"
-$frontendDir = Join-Path $rootDir "tanya_code\capstone-quiz-portal\frontend"
-$mlDir       = Join-Path $rootDir "ananya_code\irt-bkt-engine\bkt-engine\demo_ui"
-$mlRoot      = Join-Path $rootDir "ananya_code\irt-bkt-engine"
+$rootDir = Split-Path -Parent $PSScriptRoot   # this file lives in <repo>\scripts
+$backendDir  = Join-Path $rootDir "backend"
+$frontendDir = Join-Path $rootDir "frontend"
+$mlRoot      = Join-Path $rootDir "ml-engine"
+$mlDir       = $mlRoot   # uvicorn runs from ml-engine\ so app.main:app and sibling packages import
 
 Write-Host ""
 Write-Host "╔════════════════════════════════════════╗" -ForegroundColor Cyan
@@ -58,7 +58,7 @@ if (-not (Test-Path $venvActivate)) {
     Push-Location $mlRoot
     python -m venv venv
     & (Join-Path $mlRoot "venv\Scripts\Activate.ps1")
-    pip install -r requirements_combined.txt
+    pip install -r requirements.txt
     Pop-Location
 }
 
@@ -86,7 +86,7 @@ if (Test-Port 8080) {
 } else {
     Write-Host "  🔵 Starting Python ML Engine on port 8080..." -ForegroundColor Blue
     $mlActivate  = Join-Path $mlRoot "venv\Scripts\Activate.ps1"
-    $mlStartCmd  = "Set-Location '$mlDir'; . '$mlActivate'; Write-Host '🔵 ML ENGINE — FastAPI IRT+BKT (Port 8080)' -ForegroundColor Blue; uvicorn backend:app --host 0.0.0.0 --port 8080 --reload"
+    $mlStartCmd  = "Set-Location '$mlDir'; . '$mlActivate'; Write-Host '🔵 ML ENGINE — FastAPI IRT+BKT (Port 8080)' -ForegroundColor Blue; uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload"
     Start-Process powershell -ArgumentList @(
         "-NoExit",
         "-Command",
